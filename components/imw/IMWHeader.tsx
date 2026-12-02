@@ -61,7 +61,7 @@ export default function IMWHeader() {
             </Link>
             <span className="h-8 w-px bg-white/25 shrink-0" aria-hidden="true"></span>
             <a
-              href="https://mining-investment-six.vercel.app/"
+              href="https://www.themininginvestmentevent.com/"
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Back to THE Mining Investment Event"

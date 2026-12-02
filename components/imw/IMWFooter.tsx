@@ -15,7 +15,7 @@ export default function IMWFooter() {
                 </div>
               </Link>
               <a
-                href="https://mining-investment-six.vercel.app/"
+                href="https://www.themininginvestmentevent.com/"
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Back to THE Mining Investment Event"

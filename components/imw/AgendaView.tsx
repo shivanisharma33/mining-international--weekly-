@@ -332,8 +332,8 @@ export default function AgendaView() {
             <p className="text-xs sm:text-sm font-medium text-neutral-600 max-w-2xl mx-auto leading-relaxed">
               Tickets for THE Mining Investment Event, ITFA and QMA are available at
               <br />
-              <a href="https://mining-investment-six.vercel.app/" target="_blank" rel="noopener noreferrer" className="font-bold text-[#005B82] hover:underline">
-                THE Mining Investment Event
+              <a href="https://www.themininginvestmentevent.com/" target="_blank" rel="noopener noreferrer" className="font-bold text-[#005B82] hover:underline">
+                themininginvestmentevent.com
               </a>
               ,{" "}
               <a href="https://itfa.org/" target="_blank" rel="noopener noreferrer" className="font-bold text-[#005B82] hover:underline">

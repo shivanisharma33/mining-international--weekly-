@@ -12,7 +12,7 @@ export type SponsorLogo = {
 export const LEAD_SPONSOR: SponsorLogo = {
   name: "THE Mining Investment Event",
   src: "/MainPageLogo.webp",
-  href: "https://mining-investment-six.vercel.app/",
+  href: "https://www.themininginvestmentevent.com/",
   className: "h-14 sm:h-16 w-auto object-contain",
   isLead: true,
 };
@@ -124,7 +124,7 @@ export default function SponsorsShowcase({ bgClass = "bg-white" }: { bgClass?: s
               THE Mining Investment Event
             </div>
             <div className="text-xs font-semibold text-[#005B82] mt-0.5">
-              Visit Website →
+              themininginvestmentevent.com →
             </div>
           </div>
         </a>

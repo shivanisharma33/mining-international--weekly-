@@ -4,7 +4,7 @@ export default function FoundingPartners() {
   const partners = [
     {
       name: "THE Mining Investment Event",
-      href: "https://mining-investment-six.vercel.app/",
+      href: "https://www.themininginvestmentevent.com/",
       logo: "/founding_the_event.png",
       alt: "THE Mining Investment Event",
       desc: "Connecting global investors, mining companies and strategic industry\u00a0opportunities.",

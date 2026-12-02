@@ -49,7 +49,7 @@ export default function OurPartnersGrid() {
           </div>
 
           <div className="flex flex-wrap items-center justify-center gap-6 md:gap-10 max-w-6xl mx-auto">
-            <a href="https://mining-investment-six.vercel.app/" target="_blank" rel="noopener noreferrer" className="flex items-center justify-center p-6 h-32 sm:h-36 w-[280px] sm:w-[310px] bg-white rounded-2xl border border-neutral-200/80 shadow-md transition-all hover:scale-105 hover:shadow-xl hover:border-[#005B82]/40">
+            <a href="https://www.themininginvestmentevent.com/" target="_blank" rel="noopener noreferrer" className="flex items-center justify-center p-6 h-32 sm:h-36 w-[280px] sm:w-[310px] bg-white rounded-2xl border border-neutral-200/80 shadow-md transition-all hover:scale-105 hover:shadow-xl hover:border-[#005B82]/40">
               <Image src="/founding_the_event.png" alt="THE Mining Investment Event" width={260} height={95} className="max-h-[90px] max-w-[250px] w-auto object-contain" />
             </a>
 
