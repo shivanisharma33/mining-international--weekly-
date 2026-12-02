@@ -60,8 +60,7 @@ export default function PartnersHero() {
 
           {/* Main Display Headline */}
           <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-extrabold text-white tracking-tight leading-[1.1] mb-4">
-            Stronger Together. <br />
-            <span>Greater Impact.</span>
+            Partners &amp; Sponsors
           </h1>
 
           {/* Teal Accent Line */}
@@ -69,7 +68,7 @@ export default function PartnersHero() {
 
           {/* Body Paragraph */}
           <p className="text-neutral-200 text-base sm:text-lg md:text-xl font-normal leading-relaxed max-w-xl mb-8">
-            Our partners play a vital role in making International Mining Week the leading global platform for the mining{"\u00a0"}industry.
+            Investors – Issuers – Governments – Supply Chains collaborating across International Mining{"\u00a0"}Week.
           </p>
 
           {/* Action Button for Sponsors PDF */}

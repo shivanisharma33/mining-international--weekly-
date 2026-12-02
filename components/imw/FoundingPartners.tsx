@@ -3,6 +3,13 @@ import React from "react";
 export default function FoundingPartners() {
   const partners = [
     {
+      name: "THE Mining Investment Event",
+      href: "https://mining-investment-six.vercel.app/",
+      logo: "/founding_the_event.png",
+      alt: "THE Mining Investment Event",
+      desc: "Connecting global investors, mining companies and strategic industry\u00a0opportunities.",
+    },
+    {
       name: "Association minière du Québec",
       href: "https://amq-inc.com/",
       logo: "/founding_amq.png",
@@ -15,13 +22,6 @@ export default function FoundingPartners() {
       logo: "/founding_itfa.png",
       alt: "ITFA",
       desc: "Advancing trade, investment and development across the global extractive\u00a0sector.",
-    },
-    {
-      name: "THE Mining Investment Event",
-      href: "https://mining-investment-six.vercel.app/",
-      logo: "/founding_the_event.png",
-      alt: "THE Mining Investment Event",
-      desc: "Connecting global investors, mining companies and strategic industry\u00a0opportunities.",
     },
   ];
 

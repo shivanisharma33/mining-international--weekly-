@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useState, useEffect, useCallback } from "react";
-import Link from "next/link";
 import {
   fetchParticipatingCompanies,
   applyCompanyFilters,
@@ -299,12 +298,6 @@ export default function CompaniesView() {
               Mining companies and industry partners are invited to participate in 1-on-1 executive meetings, corporate showcases and plenary sessions.
             </p>
           </div>
-          <Link
-            href="/register"
-            className="px-8 py-4 rounded-xl bg-[#005B82] hover:bg-[#007baf] text-white font-extrabold text-xs sm:text-sm uppercase tracking-wider transition-all shadow-lg shrink-0"
-          >
-            REGISTER HERE →
-          </Link>
         </div>
       </section>
     </div>

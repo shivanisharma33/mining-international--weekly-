@@ -1,5 +1,3 @@
-import Link from "next/link";
-
 export default function CitySection() {
   return (
     <section className="relative w-full overflow-hidden bg-[#070c16] pt-10 sm:pt-14 lg:pt-16 pb-10 sm:pb-12 m-0 border-b-0">
@@ -38,8 +36,8 @@ export default function CitySection() {
           </h2>
           <div className="w-16 h-[3px] bg-[#005B82] rounded-full mb-4"></div>
 
-          <p className="text-slate-100 font-normal text-sm sm:text-base lg:text-[17px] leading-relaxed mb-6 break-words">
-            For more information about &apos;THE Event&apos; programming or registration, please contact{" "}
+          <p className="text-slate-100 font-normal text-sm sm:text-base lg:text-[17px] leading-relaxed mb-0 break-words">
+            For more information about &apos;THE Event&apos; programming or tickets, please contact{" "}
             <a
               href="mailto:jchoi@irinc.ca"
               className="underline font-bold text-white hover:text-sky-300 transition-colors break-all underline-offset-4 decoration-[#005B82]"
@@ -55,17 +53,6 @@ export default function CitySection() {
             </a>
             .
           </p>
-
-          <Link
-            className="bg-[#005B82] hover:bg-[#007baf] text-white text-xs sm:text-[13px] font-extrabold tracking-wider px-7 sm:px-8 py-3.5 rounded-xl uppercase inline-flex items-center gap-2.5 shadow-md shadow-[#005B82]/25 hover:shadow-lg hover:scale-[1.02] transition-all"
-            href="/register"
-          >
-            <span>REGISTER HERE</span>
-            <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-              <circle cx="12" cy="12" r="9.5" stroke="currentColor" strokeWidth="1.8"></circle>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M10.5 8.5L14 12L10.5 15.5M14 12H8.5"></path>
-            </svg>
-          </Link>
         </div>
       </div>
     </section>

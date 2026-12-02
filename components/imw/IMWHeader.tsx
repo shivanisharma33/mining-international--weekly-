@@ -52,12 +52,29 @@ export default function IMWHeader() {
       {/* ================= HEADER ================= */}
       <header className="site">
         <div className="wrap hdr">
-          <Link className="brand" href="/" aria-label="International Mining Week">
-            <div className="imw-logo-box">
-              <span className="imw-logo-top">International</span>
-              <span className="imw-logo-bottom">MINING WEEK</span>
-            </div>
-          </Link>
+          <div className="flex items-center gap-3 shrink-0">
+            <Link className="brand" href="/" aria-label="International Mining Week">
+              <div className="imw-logo-box">
+                <span className="imw-logo-top">International</span>
+                <span className="imw-logo-bottom">MINING WEEK</span>
+              </div>
+            </Link>
+            <span className="h-8 w-px bg-white/25 shrink-0" aria-hidden="true"></span>
+            <a
+              href="https://mining-investment-six.vercel.app/"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Back to THE Mining Investment Event"
+              title="THE Mining Investment Event"
+              className="inline-flex items-center justify-center rounded-full bg-white p-0.5 shadow-sm hover:scale-105 transition-transform shrink-0"
+            >
+              <img
+                src="/MainPageLogo.webp"
+                alt="THE Mining Investment Event"
+                className="w-10 h-10 sm:w-11 sm:h-11 object-contain rounded-full"
+              />
+            </a>
+          </div>
           <nav className="main" aria-label="Primary">
             <div className="nav-item">
               <Link href="/about" className={`nav-link ${isActive("/about") ? "active" : ""}`}>
@@ -80,8 +97,8 @@ export default function IMWHeader() {
               </Link>
             </div>
           </nav>
-          <Link href="/register" className="btn-register" style={{ marginLeft: "auto" }}>
-            <span>REGISTER NOW</span>
+          <Link href="/agenda#agPdf" className="btn-register" style={{ marginLeft: "auto" }}>
+            <span>Purchase Tickets Here</span>
             <svg viewBox="0 0 24 24" fill="none" strokeWidth="2.5" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" className="w-3.5 h-3.5" style={{ width: "14px", height: "14px" }}>
               <path d="M5 12h14M13 6l6 6-6 6" />
             </svg>
@@ -106,7 +123,7 @@ export default function IMWHeader() {
           <Link href="/sponsors" onClick={() => setIsMobileMenuOpen(false)}>Sponsors</Link>
           <Link href="/about" onClick={() => setIsMobileMenuOpen(false)}>News</Link>
           <Link href="/contact" onClick={() => setIsMobileMenuOpen(false)}>Contact</Link>
-          <Link href="/register" onClick={() => setIsMobileMenuOpen(false)} className="btn-register" style={{ display: "inline-flex", justifyContent: "center" }}>Register Now</Link>
+          <Link href="/agenda#agPdf" onClick={() => setIsMobileMenuOpen(false)} className="btn-register" style={{ display: "inline-flex", justifyContent: "center" }}>Purchase Tickets Here</Link>
         </div>
       </header>
     </>

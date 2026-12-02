@@ -157,22 +157,6 @@ export default function EventsPage() {
               </div>
             ))}
           </div>
-
-          <div className="mt-8 text-center p-8 bg-neutral-50 dark:bg-[#0d121f] rounded-2xl border border-neutral-200 dark:border-neutral-800">
-            <h3 className="text-xl font-bold text-neutral-900 dark:text-white mb-2">Ready to Attend?</h3>
-            <p className="text-neutral-600 dark:text-neutral-400 text-sm max-w-lg mx-auto mb-6">
-              Register now to access all partner events or customize your single event pass.
-            </p>
-            <Link
-              href="/register"
-              className="inline-flex items-center gap-2 px-8 py-3.5 rounded-xl bg-[#005B82] hover:bg-[#023B50] text-white font-extrabold text-xs sm:text-sm uppercase tracking-wider transition-all shadow-md"
-            >
-              <span>REGISTER FOR IMW 2027</span>
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"></path>
-              </svg>
-            </Link>
-          </div>
         </section>
 
         <StayConnected />

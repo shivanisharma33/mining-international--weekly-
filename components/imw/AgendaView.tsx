@@ -1,256 +1,90 @@
 "use client";
 
 import React, { useState, useEffect, useCallback } from "react";
-import { IMW_PDF_PAGES } from "./pdfData";
 import {
   fetchAgendas,
-  applyAgendaFilters,
-  getDistinctAgendaYears,
-  getDistinctAgendaCities,
   IMW_AGENDA_PUBLISH_TO,
   type StrapiAgenda,
-  type AgendaFilterOptions,
 } from "@/lib/api/agendas";
 import { filterByPublishTo } from "@/lib/api/client";
 
-type EventItem = {
-  t: string;
-  ic: string;
-  title: string;
-  sub: string;
-  desc: string;
-  tag: string;
-};
-
-type FeaturedEvent = {
-  art: string;
-  img?: string;
+type IMWWeekEvent = {
+  id: string;
+  order: string;
+  badge: string;
   title: string;
   date: string;
-  time: string;
-  loc: string;
-  addr: string;
-  who: string;
-  about: string;
+  location: string;
+  description: string;
+  image?: string;
+  imageAlt?: string;
+  isLogoPlaceholder?: boolean;
+  contactEmail?: string;
+  contactLabel?: string;
+  ctaHref?: string;
+  ctaLabel?: string;
 };
 
-type DayData = {
-  tab: string;
-  head: string;
-  events: EventItem[];
-  featured: FeaturedEvent;
-};
-
-const AG_ICONS: Record<string, React.ReactNode> = {
-  golf: (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round">
-      <path d="M12 3v13M12 3l6 2.5L12 8" />
-      <path d="M7 21c0-2 2.2-3.5 5-3.5s5 1.5 5 3.5" fill="none" />
-    </svg>
-  ),
-  hand: (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round">
-      <path d="M8.5 12.5L5 9.5 8 6l4 1.5L16 6l3 3.5-3.5 3M8.5 12.5l3.5 3.4 3.5-3.4M8.5 12.5L11 15M15.5 12.5L13 15" />
-    </svg>
-  ),
-  people: (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round">
-      <circle cx="9" cy="8" r="3.2" />
-      <path d="M3.5 19c.6-3 2.8-4.6 5.5-4.6S13.9 16 14.5 19" />
-      <circle cx="16.5" cy="9" r="2.6" />
-      <path d="M16 14.6c2.4.1 4 1.6 4.5 4.4" />
-    </svg>
-  ),
-  podium: (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round">
-      <path d="M12 3v3M8 6h8M9 6l-1.5 5h9L15 6M7 21l2-10M17 21l-2-10M9.5 15h5" />
-    </svg>
-  ),
-  panel: (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round">
-      <circle cx="8" cy="7" r="2.4" />
-      <circle cx="16" cy="7" r="2.4" />
-      <path d="M4 14.5c.5-2.4 2-3.7 4-3.7s3.5 1.3 4 3.7M12 14.5c.5-2.4 2-3.7 4-3.7s3.5 1.3 4 3.7M5 18.5h14" />
-    </svg>
-  ),
-  drink: (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round">
-      <path d="M6 4h12l-6 8zM12 12v6M8.5 20.5h7" />
-    </svg>
-  ),
-  meet: (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round">
-      <rect x="4" y="7" width="16" height="13" rx="2" />
-      <path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7M4 12h16" />
-    </svg>
-  ),
-  gala: (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round">
-      <path d="M12 3.6l2.5 5.2 5.7.7-4.2 3.9 1.1 5.6L12 16.2 6.9 19l1.1-5.6-4.2-3.9 5.7-.7z" />
-    </svg>
-  ),
-  tour: (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round">
-      <rect x="4" y="5" width="16" height="11" rx="2" />
-      <path d="M4 10h16M8 16v2.5M16 16v2.5" />
-      <circle cx="8.5" cy="13" r="1" />
-      <circle cx="15.5" cy="13" r="1" />
-    </svg>
-  ),
-  flag: (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round">
-      <path d="M6 21V4M6 4h11l-2.5 3.5L17 11H6" />
-    </svg>
-  ),
-};
-
-function RenderArt({ theme, src }: { theme: string; src?: string }) {
-  let imageSrc = src;
-  if (!imageSrc) {
-    if (theme === "golf") imageSrc = "/golf_featured_event.png";
-    else if (theme === "gala") imageSrc = "/our_mission_networking.png";
-    else if (theme === "stage") imageSrc = "/quebec_city_host.png";
-    else imageSrc = "/imw_hero.png";
-  }
-
-  return (
-    <img
-      src={imageSrc}
-      alt="Featured Event"
-      className="absolute inset-0 w-full h-full object-cover hover:scale-105 transition-transform duration-700"
-    />
-  );
-}
-
-const IMW_AGENDA: DayData[] = [
+const IMW_2027_EVENTS: IMWWeekEvent[] = [
   {
-    tab: "Mon, May 31",
-    head: "Monday, May 31, 2027",
-    events: [
-      { t: "7:00 AM", ic: "golf", title: "ICONIC GOLF TOURNAMENT", sub: "La Tempête Golf Club", desc: "Kick off International Mining Week with the Iconic Golf Tournament at La Tempête — a full day of premium golf and networking.", tag: "Featured Event" },
-      { t: "12:00 PM", ic: "hand", title: "INVESTOR WELCOME LUNCH", sub: "By Invitation Only", desc: "An exclusive gathering of investors, executives and special guests.", tag: "Networking" },
-      { t: "2:00 PM", ic: "people", title: "OPENING CEREMONY", sub: "Québec City Convention Centre", desc: "Official opening of International Mining Week 2027.", tag: "Plenary Session" },
-      { t: "2:30 PM", ic: "podium", title: "KEYNOTE ADDRESS", sub: "Global Outlook for the Mining Industry", desc: "Insights from global leaders on the future of mining.", tag: "Keynote" },
-      { t: "4:00 PM", ic: "panel", title: "PANEL DISCUSSION", sub: "Capital, Commodities & Critical Minerals", desc: "Exploring investment trends and the future of critical minerals.", tag: "Panel" },
-      { t: "6:00 PM", ic: "drink", title: "NETWORKING RECEPTION", sub: "Red Cloud Connect Lounge", desc: "Connect with industry leaders and peers in a relaxed setting.", tag: "Networking" },
-    ],
-    featured: {
-      art: "golf",
-      title: "ICONIC GOLF TOURNAMENT",
-      date: "Monday, May 31, 2027",
-      time: "7:00 AM – 4:00 PM",
-      loc: "La Tempête Golf Club",
-      addr: "Québec City, QC — Tickets Available",
-      who: "Contact jchoi@irinc.ca",
-      about: "Kick off International Mining Week with the Iconic Golf Tournament at La Tempête — a full day of premium golf and networking.",
-    },
+    id: "site-visits",
+    order: "01",
+    badge: "Info to Come",
+    title: "Site Visits",
+    date: "Info to Come",
+    location: "In & Around Québec City",
+    description:
+      "We will list the participating site visits here as details are confirmed. Check back for participating operations, tour schedules, and coreshack visits.",
+    image: "/site_visits_coreshack.jpg",
+    imageAlt: "Geologist examining drill core samples in a coreshack",
   },
   {
-    tab: "Tue, June 1",
-    head: "Tuesday, June 1, 2027",
-    events: [
-      { t: "7:00 AM", ic: "meet", title: "REGISTRATION & BREAKFAST", sub: "Centre des Congrès de Québec – Food Hall", desc: "Registration, buffet breakfast and 1×1 meeting check-in.", tag: "Networking" },
-      { t: "8:00 AM", ic: "podium", title: "OPENING KEYNOTES", sub: "Government & Industry Leaders", desc: "Ministers and executives open THE Event's Producers & Developers day.", tag: "Keynote" },
-      { t: "9:00 AM", ic: "people", title: "PRODUCER PRESENTATIONS", sub: "Producers & Developers – Room 400C", desc: "Back-to-back presentations from leading gold and base metal producers.", tag: "Presentations" },
-      { t: "12:15 PM", ic: "panel", title: "NEXT-GEN MINING CAPITAL", sub: "Panel – Room 400C", desc: "The shift to sustainable, production-linked finance.", tag: "Panel" },
-      { t: "3:00 PM", ic: "meet", title: "1×1 INVESTOR MEETINGS", sub: "Presented by Ventum Capital Markets – 400 A-B", desc: "Privately arranged meetings between companies and investors.", tag: "Meetings" },
-      { t: "6:30 PM", ic: "gala", title: "SPONSORS GALA & CASINO NIGHT", sub: "Salon Galaxie / Galaxy Lounge", desc: "Coreshack and casino networking evening — dress to impress.", tag: "Networking" },
-    ],
-    featured: {
-      art: "stage",
-      title: "IMW PLENARY SESSIONS — NATIONAL INDIGENOUS SYMPOSIUM",
-      date: "Tuesday, June 1, 2027",
-      time: "9:00 AM – 4:30 PM",
-      loc: "Beaufort Room, 2nd Floor",
-      addr: "Quebec Hilton",
-      who: "Host & Emcee: Lyndsay Malchuk, Apaton Finance",
-      about: "A full day of plenary sessions — the geopolitical climate, SMRs for remote mining and Japanese investment — followed by the National Indigenous Symposium on Mining & Investment.",
-    },
+    id: "golf-tournament",
+    order: "02",
+    badge: "May 31, 2027",
+    title: "Golf Tournament",
+    date: "Monday, May 31, 2027",
+    location: "Québec City Area",
+    description:
+      "Kick off International Mining Week on the course with industry peers and partners. Interested parties please contact Jen for tournament details and participation.",
+    image: "/golf_featured_event.jpg",
+    imageAlt: "Championship golf course fairway and green in Québec",
+    contactEmail: "jchoi@irinc.ca",
+    contactLabel: "Interested parties contact Jen (jchoi@irinc.ca)",
   },
   {
-    tab: "Wed, June 2",
-    head: "Wednesday, June 2, 2027",
-    events: [
-      { t: "7:00 AM", ic: "meet", title: "REGISTRATION & BREAKFAST", sub: "Lobby Area – Food Hall", desc: "Registration, breakfast and 1×1 meetings throughout the day.", tag: "Networking" },
-      { t: "8:05 AM", ic: "podium", title: "QUÉBEC CRITICAL MINERALS STRATEGY", sub: "Keynote – Room 400C", desc: "Québec's strategy for the development of critical and strategic minerals.", tag: "Keynote" },
-      { t: "9:45 AM", ic: "panel", title: "BEYOND THE MINE: SILVER SCARCITY", sub: "Panel – Room 400C", desc: "The physical silver scarcity and what it means for producers.", tag: "Panel" },
-      { t: "12:15 PM", ic: "panel", title: "QUÉBEC FINANCING ECOSYSTEM", sub: "Québec Spotlight", desc: "Institutional investors on financing critical minerals in Québec.", tag: "Spotlight" },
-      { t: "2:45 PM", ic: "panel", title: "POWERING THE TRANSITION", sub: "Critical Metals Panel", desc: "Copper, nickel, niobium and the metals powering the energy transition.", tag: "Panel" },
-      { t: "6:00 PM", ic: "drink", title: "SPONSORS COCKTAILS & CORESHACK", sub: "Salon Galaxie Lounge", desc: "Evening cocktails and coreshack networking.", tag: "Networking" },
-      { t: "9:00 PM", ic: "gala", title: "IMW AFTER DARK", sub: "Red Cloud Connect Lounge – QCC", desc: "Late-night networking event for the whole mining week.", tag: "Networking" },
-    ],
-    featured: {
-      art: "gala",
-      title: "IMW AFTER DARK",
-      date: "Wednesday, June 2, 2027",
-      time: "9:00 PM – Midnight",
-      loc: "Loggia",
-      addr: "Centre des congrès de Québec",
-      who: "All IMW Attendees",
-      about: "The signature late-night gathering of International Mining Week — music, connections and conversations that carry the industry forward.",
-    },
+    id: "michael-gentile-showcase",
+    order: "03",
+    badge: "May 31, 2027",
+    title: "Michael Gentile's Showcase",
+    date: "Monday, May 31, 2027",
+    location: "Québec City, QC",
+    description:
+      "An exclusive showcase hosted by Michael Gentile as part of International Mining Week 2027 programming.",
+    isLogoPlaceholder: true,
   },
   {
-    tab: "Thu, June 3",
-    head: "Thursday, June 3, 2027",
-    events: [
-      { t: "8:05 AM", ic: "podium", title: "KEYNOTE: APART FROM GOLD, WHAT ELSE?", sub: "Adrian Day Asset Management", desc: "A contrarian look at value across the metals complex.", tag: "Keynote" },
-      { t: "9:45 AM", ic: "panel", title: "YUKON SPOTLIGHT", sub: "Regional Exploration Showcase", desc: "Explorers and developers active across the Yukon.", tag: "Spotlight" },
-      { t: "12:00 PM", ic: "panel", title: "NEWFOUNDLAND & LABRADOR SPOTLIGHT", sub: "Government & Company Showcase", desc: "Opening keynote and panel on Atlantic Canada's mining momentum.", tag: "Spotlight" },
-      { t: "1:45 PM", ic: "panel", title: "WHAT MAKES A SUCCESSFUL JUNIOR?", sub: "Panel – Room 400C", desc: "Veteran CEOs on building juniors that endure.", tag: "Panel" },
-      { t: "3:45 PM", ic: "people", title: "STUDENT PARTNERSHIP AWARDS", sub: "SHE-Co & Student Initiatives", desc: "Celebrating the next generation of mining professionals.", tag: "Presentations" },
-      { t: "4:00 PM", ic: "drink", title: "AU REVOIR COCKTAILS", sub: "Presented by IR.INC – Red Cloud Connect Lounge", desc: "Farewell cocktails to close the conference program.", tag: "Networking" },
-    ],
-    featured: {
-      art: "gala",
-      title: "QMA GALA & DISTINCTION AWARDS",
-      date: "Thursday, June 3, 2027",
-      time: "6:00 PM – 11:00 PM",
-      loc: "Quebec Hilton",
-      addr: "1100 Boul. René-Lévesque E, Québec",
-      who: "QMA Conference Attendees",
-      about: "The Québec Mining Association's gala evening and Distinction Awards close out the QMA conference at the Quebec Hilton.",
-    },
-  },
-  {
-    tab: "Fri, June 4",
-    head: "Friday, June 4, 2027",
-    events: [
-      { t: "9:00 AM", ic: "tour", title: "MINE SITE & FACILITY TOURS", sub: "Regional Site Visits", desc: "Guided visits to operating mines and processing facilities.", tag: "Tour" },
-      { t: "10:00 AM", ic: "meet", title: "PARTNER EVENTS & WORKSHOPS", sub: "Various Venues", desc: "Specialized workshops hosted by IMW partner organizations.", tag: "Workshops" },
-      { t: "12:30 PM", ic: "hand", title: "CLOSING LUNCH", sub: "Networking Lunch", desc: "A final opportunity to connect before the week wraps.", tag: "Networking" },
-      { t: "2:00 PM", ic: "flag", title: "IMW CLOSING CEREMONY", sub: "Highlights & 2028 Announcement", desc: "Week highlights, awards and the road to IMW 2028.", tag: "Plenary Session" },
-    ],
-    featured: {
-      art: "tour",
-      title: "MINE SITE & FACILITY TOURS",
-      date: "Friday, June 4, 2027",
-      time: "9:00 AM – 12:00 PM",
-      loc: "Departures from QCC",
-      addr: "Centre des Congrès de Québec",
-      who: "Pre-Registration Required",
-      about: "See mining in action with guided visits to regional operations — transportation provided, spaces limited.",
-    },
+    id: "plenary-sessions",
+    order: "04",
+    badge: "June 1–2, 2027",
+    title: "Plenary Sessions",
+    date: "June 1 – 2, 2027",
+    location: "Québec City Convention Centre (QCC) — 200 Level",
+    description:
+      "Two full days of plenary sessions, keynotes, and industry panels taking place on the 200 level of the Québec City Convention Centre.",
+    image: "/our_mission_networking.png",
+    imageAlt: "Industry leaders networking during International Mining Week plenary sessions",
+    ctaHref: "#agPdf",
+    ctaLabel: "Click to Agenda",
   },
 ];
 
 export default function AgendaView() {
-  const [agIdx, setAgIdx] = useState<number>(0);
-  const [pdfPage, setPdfPage] = useState<number>(0);
-  const [pdfZoom, setPdfZoom] = useState<number>(100);
-
   // Strapi state
   const [strapiAgendas, setStrapiAgendas] = useState<StrapiAgenda[]>([]);
-  const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
 
-  // User filters
-  const [searchQuery, setSearchQuery] = useState<string>("");
-  const [selectedYear, setSelectedYear] = useState<string>("all");
-  const [selectedCity, setSelectedCity] = useState<string>("all");
-
   const loadAgendas = useCallback(async () => {
-    setLoading(true);
     setError(null);
     try {
       const data = await fetchAgendas(IMW_AGENDA_PUBLISH_TO);
@@ -261,8 +95,6 @@ export default function AgendaView() {
         console.error("[AgendaView] Failed to fetch agendas from Strapi:", err);
       }
       setError("Unable to load agendas from server at this time.");
-    } finally {
-      setLoading(false);
     }
   }, []);
 
@@ -272,48 +104,22 @@ export default function AgendaView() {
 
   // Enforce IMW source filter
   const imwAgendas = filterByPublishTo(strapiAgendas, IMW_AGENDA_PUBLISH_TO);
-  const availableYears = getDistinctAgendaYears(imwAgendas);
-  const availableCities = getDistinctAgendaCities(imwAgendas);
-
-  const filterOptions: AgendaFilterOptions = {
-    search: searchQuery,
-    year: selectedYear,
-    city: selectedCity,
-  };
-  const filteredAgendas = applyAgendaFilters(imwAgendas, filterOptions);
-  const primaryStrapiAgenda = filteredAgendas[0] || imwAgendas[0] || null;
+  const primaryStrapiAgenda = imwAgendas[0] || null;
 
   const livePdfUrl = primaryStrapiAgenda?.pdfFile?.url;
   const livePdfName = primaryStrapiAgenda?.pdfFile?.name || "IMW-2027-Official-Agenda.pdf";
 
-  const activeDay = agIdx >= 0 ? IMW_AGENDA[agIdx] : null;
-  const featured = activeDay ? activeDay.featured : IMW_AGENDA[0].featured;
-
   const handleDownloadPdf = (e?: React.MouseEvent) => {
+    if (!livePdfUrl) return;
     if (e) e.preventDefault();
-    if (livePdfUrl) {
-      const link = document.createElement("a");
-      link.href = livePdfUrl;
-      link.download = livePdfName;
-      link.target = "_blank";
-      link.rel = "noopener noreferrer";
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-    } else {
-      const link = document.createElement("a");
-      link.href = IMW_PDF_PAGES[pdfPage];
-      link.download = `IMW-2027-Official-Schedule-Page-${pdfPage + 1}.png`;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-    }
-  };
-
-  const handleClearFilters = () => {
-    setSearchQuery("");
-    setSelectedYear("all");
-    setSelectedCity("all");
+    const link = document.createElement("a");
+    link.href = livePdfUrl;
+    link.download = livePdfName;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
   };
 
   return (
@@ -339,21 +145,23 @@ export default function AgendaView() {
               AGENDA
             </span>
             <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-extrabold text-white tracking-tight leading-[1.1] mb-4">
-              IMW 2027 Agenda
+              What&apos;s Happening IMW 2027
             </h1>
             <div className="w-14 h-[3px] bg-[#005B82] my-5 rounded-full"></div>
             <p className="text-neutral-200 text-sm sm:text-base md:text-lg font-normal max-w-xl leading-relaxed mb-8">
-              Explore the full schedule of sessions, keynotes, panels and networking{"\u00a0"}events.
+              Explore the order of events happening in and around Québec City during International Mining{"\u00a0"}Week.
             </p>
             <div className="ag-hero-btns flex flex-wrap items-center gap-3">
               <a className="btn-red flex items-center gap-2" href="#agPdf">
                 <img src="/icons/calendar.png" alt="Calendar" className="w-5 h-5 object-contain shrink-0 brightness-0 invert" />
-                <span>VIEW FULL SCHEDULE (PDF)</span>
+                <span>VIEW 2027 AGENDA (PDF)</span>
               </a>
-              <button className="btn-ghost flex items-center gap-2" onClick={handleDownloadPdf}>
-                <img src="/icons/download.svg" alt="Download" className="w-5 h-5 object-contain shrink-0 brightness-0 invert" />
-                <span>DOWNLOAD AGENDA</span>
-              </button>
+              {livePdfUrl && (
+                <button className="btn-ghost flex items-center gap-2" onClick={handleDownloadPdf}>
+                  <img src="/icons/download.svg" alt="Download" className="w-5 h-5 object-contain shrink-0 brightness-0 invert" />
+                  <span>DOWNLOAD AGENDA</span>
+                </button>
+              )}
             </div>
           </div>
         </div>
@@ -361,103 +169,145 @@ export default function AgendaView() {
 
       {/* AGENDA MAIN */}
       <section className="agenda-main pt-10 sm:pt-14 pb-16 sm:pb-20 lg:pb-24">
-        {/* STANDALONE WIDE FEATURED EVENT CARD */}
-        <div className="max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-[4.5vw] mb-10 sm:mb-14">
-          <div className="bg-white border border-neutral-200/90 rounded-3xl overflow-hidden shadow-lg hover:shadow-2xl transition-all duration-500 grid grid-cols-1 lg:grid-cols-12 group">
-            {/* Image Column */}
-            <div className="lg:col-span-5 relative min-h-[180px] lg:min-h-0 overflow-hidden">
-              <RenderArt theme={featured.art} src={featured.img} />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent pointer-events-none opacity-60 group-hover:opacity-40 transition-opacity duration-500"></div>
-              {/* Badge on Image */}
-              <div className="absolute top-4 left-4 z-10 flex items-center gap-2 px-3 py-1 rounded-full bg-[#005B82] text-white text-[11px] font-extrabold tracking-wider uppercase shadow-md">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-                FEATURED EVENT
+        {/* WHAT'S HAPPENING IMW 2027 */}
+        <div className="max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-[4.5vw] mb-12 sm:mb-16">
+          <div className="text-center mb-8 sm:mb-10">
+            <div className="flex items-center justify-center gap-3 sm:gap-4 mb-4">
+              <div className="h-[1px] w-8 sm:w-16 bg-gradient-to-r from-transparent to-[#005B82]/40"></div>
+              <div className="inline-flex items-center gap-2.5 px-4 sm:px-5 py-1.5 rounded-full bg-[#005B82]/8 border border-[#005B82]/20 shadow-xs backdrop-blur-xs">
+                <svg className="w-2.5 h-2.5 text-[#005B82] fill-current shrink-0" viewBox="0 0 24 24">
+                  <path d="M12 2L2 12l10 10 10-10L12 2z" />
+                </svg>
+                <h2 className="text-[#005B82] text-xs sm:text-[13px] font-extrabold tracking-[0.22em] uppercase">
+                  WHAT&apos;S HAPPENING IMW 2027
+                </h2>
+                <svg className="w-2.5 h-2.5 text-[#005B82] fill-current shrink-0" viewBox="0 0 24 24">
+                  <path d="M12 2L2 12l10 10 10-10L12 2z" />
+                </svg>
               </div>
+              <div className="h-[1px] w-8 sm:w-16 bg-gradient-to-l from-transparent to-[#005B82]/40"></div>
             </div>
+            <p className="text-xs sm:text-sm font-medium text-neutral-600 max-w-2xl mx-auto leading-relaxed">
+              Events taking place in and around Québec City throughout International Mining Week (May 31 – June 4, 2027).
+            </p>
+          </div>
 
-            {/* Content Column */}
-            <div className="lg:col-span-7 p-5 sm:p-7 lg:p-8 flex flex-col space-y-4">
-              <div>
-                <h3 className="text-xl sm:text-2xl font-black text-[#131720] tracking-tight leading-tight mb-3.5 group-hover:text-[#005B82] transition-colors duration-300">
-                  {featured.title}
-                </h3>
-
-                {/* Metadata Items */}
-                <div className="space-y-2.5">
-                  {/* Date */}
-                  <div className="flex items-center gap-2.5 text-neutral-800 font-semibold text-xs sm:text-sm">
-                    <div className="w-8 h-8 rounded-lg bg-[#005B82]/10 text-[#005B82] flex items-center justify-center shrink-0 shadow-xs">
-                      <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                        <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
-                        <line x1="16" y1="2" x2="16" y2="6" />
-                        <line x1="8" y1="2" x2="8" y2="6" />
-                        <line x1="3" y1="10" x2="21" y2="10" />
-                      </svg>
+          <div className="space-y-6 sm:space-y-8">
+            {IMW_2027_EVENTS.map((evt) => (
+              <div
+                key={evt.id}
+                id={evt.id}
+                className="bg-white border border-neutral-200/90 rounded-3xl overflow-hidden shadow-md hover:shadow-xl transition-all duration-300 grid grid-cols-1 lg:grid-cols-12 group"
+              >
+                {/* Visual Column */}
+                <div className="lg:col-span-5 relative min-h-[240px] lg:min-h-[280px] overflow-hidden bg-[#070c16]">
+                  {evt.isLogoPlaceholder ? (
+                    <div className="w-full h-full min-h-[240px] lg:min-h-[280px] bg-gradient-to-br from-[#070c16] via-[#0d1726] to-[#03516E] flex items-center justify-center p-8">
+                      <div className="border-2 border-white/80 rounded-lg px-7 py-6 text-center bg-[#03516E]/40 backdrop-blur-xs shadow-xl">
+                        <div className="w-12 h-12 rounded-full border-2 border-white/80 flex items-center justify-center mx-auto mb-3 text-white font-black text-lg tracking-wider">
+                          MG
+                        </div>
+                        <div className="text-white text-base sm:text-lg font-black tracking-wide uppercase">
+                          Michael Gentile&apos;s
+                        </div>
+                        <div className="text-sky-200 text-xs sm:text-sm font-bold tracking-[0.22em] uppercase mt-0.5">
+                          Showcase
+                        </div>
+                      </div>
                     </div>
-                    <span>{featured.date}</span>
+                  ) : (
+                    <>
+                      <img
+                        src={evt.image}
+                        alt={evt.imageAlt || evt.title}
+                        className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-black/10 to-transparent pointer-events-none opacity-60 group-hover:opacity-40 transition-opacity duration-500"></div>
+                    </>
+                  )}
+
+                  {/* Order & Date/Status Badge */}
+                  <div className="absolute top-4 left-4 z-10 flex items-center gap-2 px-3 py-1 rounded-full bg-[#03516E] border border-white/25 text-white text-[11px] font-extrabold tracking-wider uppercase shadow-md">
+                    <span className="text-sky-200">{evt.order}</span>
+                    <span className="opacity-50">•</span>
+                    <span>{evt.badge}</span>
                   </div>
+                </div>
 
-                  {/* Time */}
-                  <div className="flex items-center gap-2.5 text-neutral-800 font-semibold text-xs sm:text-sm">
-                    <div className="w-8 h-8 rounded-lg bg-[#005B82]/10 text-[#005B82] flex items-center justify-center shrink-0 shadow-xs">
-                      <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                        <circle cx="12" cy="12" r="10" />
-                        <polyline points="12 6 12 12 16 14" />
-                      </svg>
-                    </div>
-                    <span>{featured.time}</span>
-                  </div>
+                {/* Content Column */}
+                <div className="lg:col-span-7 p-6 sm:p-8 flex flex-col justify-center space-y-4">
+                  <div>
+                    <h3 className="text-xl sm:text-2xl font-black text-[#131720] tracking-tight leading-tight mb-3 group-hover:text-[#005B82] transition-colors duration-300">
+                      {evt.title}
+                    </h3>
 
-                  {/* Location */}
-                  <div className="flex items-start gap-2.5 text-neutral-800 font-semibold text-xs sm:text-sm">
-                    <div className="w-8 h-8 rounded-lg bg-[#005B82]/10 text-[#005B82] flex items-center justify-center shrink-0 shadow-xs mt-0.5">
-                      <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                        <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
-                        <circle cx="12" cy="10" r="3" />
-                      </svg>
-                    </div>
-                    <div className="flex flex-col">
-                      <span>{featured.loc}</span>
-                      {featured.addr && (
-                        <span className="text-[11px] text-neutral-500 font-medium mt-0.5">{featured.addr}</span>
+                    <div className="space-y-2.5">
+                      {/* Date */}
+                      <div className="flex items-center gap-2.5 text-neutral-800 font-semibold text-xs sm:text-sm">
+                        <div className="w-8 h-8 rounded-lg bg-[#005B82]/10 text-[#005B82] flex items-center justify-center shrink-0">
+                          <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                            <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+                            <line x1="16" y1="2" x2="16" y2="6" />
+                            <line x1="8" y1="2" x2="8" y2="6" />
+                            <line x1="3" y1="10" x2="21" y2="10" />
+                          </svg>
+                        </div>
+                        <span>{evt.date}</span>
+                      </div>
+
+                      {/* Location */}
+                      <div className="flex items-center gap-2.5 text-neutral-800 font-semibold text-xs sm:text-sm">
+                        <div className="w-8 h-8 rounded-lg bg-[#005B82]/10 text-[#005B82] flex items-center justify-center shrink-0">
+                          <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
+                            <circle cx="12" cy="10" r="3" />
+                          </svg>
+                        </div>
+                        <span>{evt.location}</span>
+                      </div>
+
+                      {/* Contact (Golf Tournament) */}
+                      {evt.contactEmail && (
+                        <div className="flex items-center gap-2.5 text-neutral-800 font-semibold text-xs sm:text-sm">
+                          <div className="w-8 h-8 rounded-lg bg-[#005B82]/10 text-[#005B82] flex items-center justify-center shrink-0">
+                            <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                              <rect x="3" y="5" width="18" height="14" rx="2" />
+                              <polyline points="3 7 12 13 21 7" />
+                            </svg>
+                          </div>
+                          <a
+                            href={`mailto:${evt.contactEmail}`}
+                            className="text-[#005B82] hover:underline font-bold"
+                          >
+                            {evt.contactLabel}
+                          </a>
+                        </div>
                       )}
                     </div>
                   </div>
 
-                  {/* Contact / Who */}
-                  <div className="flex items-center gap-2.5 text-neutral-800 font-semibold text-xs sm:text-sm">
-                    <div className="w-8 h-8 rounded-lg bg-[#005B82]/10 text-[#005B82] flex items-center justify-center shrink-0 shadow-xs">
-                      <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
-                        <circle cx="9" cy="7" r="4" />
-                        <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
-                        <path d="M16 3.13a4 4 0 0 1 0 7.75" />
-                      </svg>
-                    </div>
-                    <span className="text-xs sm:text-sm">{featured.who}</span>
+                  <div className="pt-3 border-t border-neutral-100">
+                    <p className="text-neutral-600 text-xs sm:text-sm leading-relaxed font-normal">
+                      {evt.description}
+                    </p>
+
+                    {evt.ctaHref && evt.ctaLabel && (
+                      <div className="mt-4">
+                        <a
+                          href={evt.ctaHref}
+                          className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-[#005B82] text-white text-xs font-extrabold tracking-wider uppercase shadow-md hover:bg-[#004766] hover:shadow-lg hover:gap-3 transition-all duration-300 group/btn"
+                        >
+                          <span>{evt.ctaLabel}</span>
+                          <svg className="w-3.5 h-3.5 transition-transform duration-300 group-hover/btn:translate-x-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                            <path d="M5 12h14M12 5l7 7-7 7" />
+                          </svg>
+                        </a>
+                      </div>
+                    )}
                   </div>
                 </div>
               </div>
-
-              {/* About & Action Button */}
-              <div className="pt-3 border-t border-neutral-100">
-                <h4 className="text-[11px] font-extrabold uppercase tracking-widest text-[#005B82] mb-1.5">
-                  About this Event
-                </h4>
-                <p className="text-neutral-600 text-xs sm:text-sm leading-relaxed mb-4 font-normal">
-                  {featured.about}
-                </p>
-                <a
-                  className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-[#005B82] text-white text-xs font-extrabold tracking-wider uppercase shadow-md hover:bg-[#004766] hover:shadow-lg hover:gap-3 transition-all duration-300 group/btn"
-                  href="#agPdf"
-                >
-                  <span>VIEW DETAILS</span>
-                  <svg className="w-3.5 h-3.5 transition-transform duration-300 group-hover/btn:translate-x-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M5 12h14M12 5l7 7-7 7" />
-                  </svg>
-                </a>
-              </div>
-            </div>
+            ))}
           </div>
         </div>
 
@@ -482,8 +332,8 @@ export default function AgendaView() {
             <p className="text-xs sm:text-sm font-medium text-neutral-600 max-w-2xl mx-auto leading-relaxed">
               Tickets for THE Mining Investment Event, ITFA and QMA are available at
               <br />
-              <a href="https://www.themininginvestmentevent.com/" target="_blank" rel="noopener noreferrer" className="font-bold text-[#005B82] hover:underline">
-                themininginvestmentevent.com
+              <a href="https://mining-investment-six.vercel.app/" target="_blank" rel="noopener noreferrer" className="font-bold text-[#005B82] hover:underline">
+                THE Mining Investment Event
               </a>
               ,{" "}
               <a href="https://itfa.org/" target="_blank" rel="noopener noreferrer" className="font-bold text-[#005B82] hover:underline">
@@ -540,84 +390,58 @@ export default function AgendaView() {
             </div>
           )}
 
-          <div className="pdfv">
-            {/* Sidebar Thumbnails */}
-            <div className="pdfv-thumbs">
-              {IMW_PDF_PAGES.map((pageSrc, i) => (
-                <button
-                  key={i}
-                  className={`pdfv-thumb ${pdfPage === i ? "on" : ""}`}
-                  onClick={() => setPdfPage(i)}
-                  aria-label={`View page ${i + 1}`}
+          {livePdfUrl ? (
+            <div className="bg-white border border-neutral-200/90 rounded-3xl overflow-hidden shadow-lg">
+              <div className="flex flex-wrap items-center justify-between gap-4 px-6 py-4 bg-[#03516E] text-white">
+                <div className="flex items-center gap-3">
+                  <span className="text-xs font-extrabold uppercase tracking-widest text-sky-200">
+                    IMW 2027 Agenda PDF
+                  </span>
+                </div>
+                <a
+                  href={livePdfUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-white text-[#03516E] hover:bg-[#e6eff4] text-xs font-extrabold uppercase tracking-wider transition-all"
                 >
-                  <img src={pageSrc} alt={`Thumbnail Page ${i + 1}`} />
-                  <span>{i + 1}</span>
-                </button>
-              ))}
-            </div>
-
-            {/* Main Stage & Control Bar */}
-            <div className="pdfv-main">
-              <div className="pdfv-bar">
-                <button
-                  className="pdfv-btn"
-                  onClick={() => setPdfPage((prev) => Math.max(0, prev - 1))}
-                  disabled={pdfPage === 0}
-                  aria-label="Previous page"
-                >
-                  <svg viewBox="0 0 24 24" fill="none" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M14 6l-6 6 6 6" />
+                  <svg viewBox="0 0 24 24" fill="none" strokeWidth="2.2" stroke="currentColor" className="w-4 h-4">
+                    <path d="M12 4v11M7.5 11.5L12 16l4.5-4.5M5 19.5h14" strokeLinecap="round" strokeLinejoin="round" />
                   </svg>
-                </button>
-                <span className="lbl">{pdfPage + 1} / {IMW_PDF_PAGES.length}</span>
-                <button
-                  className="pdfv-btn"
-                  onClick={() => setPdfPage((prev) => Math.min(IMW_PDF_PAGES.length - 1, prev + 1))}
-                  disabled={pdfPage === IMW_PDF_PAGES.length - 1}
-                  aria-label="Next page"
-                >
-                  <svg viewBox="0 0 24 24" fill="none" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M10 6l6 6-6 6" />
-                  </svg>
-                </button>
-                <span className="grow"></span>
-                <button
-                  className="pdfv-btn"
-                  onClick={() => setPdfZoom((z) => Math.max(60, z - 20))}
-                  aria-label="Zoom out"
-                >
-                  <svg viewBox="0 0 24 24" fill="none" strokeWidth="2.2" strokeLinecap="round">
-                    <path d="M6 12h12" />
-                  </svg>
-                </button>
-                <span className="lbl">{pdfZoom}%</span>
-                <button
-                  className="pdfv-btn"
-                  onClick={() => setPdfZoom((z) => Math.min(180, z + 20))}
-                  aria-label="Zoom in"
-                >
-                  <svg viewBox="0 0 24 24" fill="none" strokeWidth="2.2" strokeLinecap="round">
-                    <path d="M12 6v12M6 12h12" />
-                  </svg>
-                </button>
-                <button className="pdfv-dl" onClick={handleDownloadPdf}>
-                  DOWNLOAD PDF{" "}
-                  <svg viewBox="0 0 24 24" fill="none" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M12 4v11M7.5 11.5L12 16l4.5-4.5M5 19.5h14" />
-                  </svg>
-                </button>
+                  <span>Download 2027 PDF</span>
+                </a>
               </div>
-
-              <div className="pdfv-stage">
-                <img
-                  src={IMW_PDF_PAGES[pdfPage]}
-                  alt={`Official Schedule Page ${pdfPage + 1}`}
-                  style={{ transform: `scale(${pdfZoom / 100})`, transformOrigin: "top center" }}
-                  className="w-full block transition-transform duration-200"
-                />
+              <iframe
+                src={livePdfUrl}
+                title="IMW 2027 Official Agenda PDF"
+                className="w-full h-[780px] border-0 bg-neutral-100"
+              />
+            </div>
+          ) : (
+            <div className="bg-white border border-neutral-200/90 rounded-3xl p-8 sm:p-12 shadow-lg text-center max-w-4xl mx-auto">
+              <div className="w-16 h-16 rounded-2xl bg-[#005B82]/10 text-[#005B82] flex items-center justify-center mx-auto mb-5">
+                <svg className="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z" />
+                  <polyline points="14 2 14 8 20 8" />
+                  <text x="6.5" y="16.5" fontFamily="sans-serif" fontSize="6" fontWeight="900" fill="currentColor" stroke="none">PDF</text>
+                </svg>
+              </div>
+              <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#005B82]/10 border border-[#005B82]/20 text-[#005B82] text-[11px] font-extrabold tracking-[0.2em] uppercase mb-3">
+                2027 Agenda PDF · Coming Soon
+              </div>
+              <h3 className="text-2xl sm:text-3xl font-black text-[#131720] tracking-tight mb-3">
+                IMW 2027 Official Agenda (PDF)
+              </h3>
+              <p className="text-neutral-600 text-sm sm:text-base max-w-xl mx-auto leading-relaxed mb-6">
+                The complete International Mining Week 2027 schedule PDF (May 31 – June 4, 2027 in Québec City) will be posted here as soon as it is finalized.
+              </p>
+              <div className="inline-flex flex-wrap items-center justify-center gap-3 text-xs sm:text-sm font-semibold text-neutral-700 bg-neutral-50 border border-neutral-200 rounded-xl px-5 py-3">
+                <span>For 2027 program inquiries, contact</span>
+                <a href="mailto:jchoi@irinc.ca" className="font-bold text-[#005B82] hover:underline">
+                  jchoi@irinc.ca
+                </a>
               </div>
             </div>
-          </div>
+          )}
         </div>
       </section>
     </div>

@@ -1,5 +1,4 @@
 import React from "react";
-import Link from "next/link";
 
 export default function IMWHero() {
   return (
@@ -33,15 +32,6 @@ export default function IMWHero() {
 
           {/* Action Buttons */}
           <div className="flex flex-wrap items-center gap-3">
-            <Link
-              className="px-6 py-3.5 rounded-lg bg-[#005B82] hover:bg-[#023B50] text-white text-xs sm:text-sm font-bold uppercase tracking-wider transition-all duration-300 inline-flex items-center gap-2.5 shadow-md"
-              href="/register"
-            >
-              <span>REGISTER NOW</span>
-              <svg className="w-4 h-4 text-white" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"></path>
-              </svg>
-            </Link>
             <a
               href="#explore-the-week"
               className="px-6 py-3.5 rounded-lg border border-white/30 hover:border-white/60 bg-white/5 hover:bg-white/10 text-white text-xs sm:text-sm font-bold uppercase tracking-wider transition-all duration-300 inline-flex items-center gap-2.5"

@@ -7,13 +7,32 @@ export default function IMWFooter() {
       <div className="wrap">
         <div className="ft">
           <div className="ft-brand">
-            <Link className="brand" href="/" aria-label="International Mining Week">
-              <div className="imw-logo-box">
-                <span className="imw-logo-top">International</span>
-                <span className="imw-logo-bottom">MINING WEEK</span>
-              </div>
-            </Link>
-            <p>Uniting the global mining industry for one week of events, connections and opportunities.</p>
+            <div className="flex items-center gap-3.5 flex-wrap">
+              <Link className="brand" href="/" aria-label="International Mining Week">
+                <div className="imw-logo-box">
+                  <span className="imw-logo-top">International</span>
+                  <span className="imw-logo-bottom">MINING WEEK</span>
+                </div>
+              </Link>
+              <a
+                href="https://mining-investment-six.vercel.app/"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Back to THE Mining Investment Event"
+                title="Back to THE Mining Investment Event"
+                className="inline-flex items-center gap-2 rounded-full bg-white p-1 pr-3 shadow-sm hover:scale-105 transition-transform"
+              >
+                <img
+                  src="/MainPageLogo.webp"
+                  alt="THE Mining Investment Event"
+                  className="w-10 h-10 object-contain rounded-full"
+                />
+                <span className="text-[11px] font-extrabold tracking-wide text-[#03516E] uppercase whitespace-nowrap">
+                  THE Event
+                </span>
+              </a>
+            </div>
+            <p>THE Nexus of International Mining — Investors, Issuers, Governments &amp; Supply Chains.</p>
             <div className="ft-social">
               <a
                 href="https://youtube.com"
