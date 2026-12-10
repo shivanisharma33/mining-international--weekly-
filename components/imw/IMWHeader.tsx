@@ -97,7 +97,7 @@ export default function IMWHeader() {
               </Link>
             </div>
           </nav>
-          <Link href="/agenda#agPdf" className="btn-register" style={{ marginLeft: "auto" }}>
+          <Link href="/tickets" className="btn-register" style={{ marginLeft: "auto" }}>
             <span>Purchase Tickets Here</span>
             <svg viewBox="0 0 24 24" fill="none" strokeWidth="2.5" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" className="w-3.5 h-3.5" style={{ width: "14px", height: "14px" }}>
               <path d="M5 12h14M13 6l6 6-6 6" />
@@ -123,7 +123,7 @@ export default function IMWHeader() {
           <Link href="/sponsors" onClick={() => setIsMobileMenuOpen(false)}>Sponsors</Link>
           <Link href="/about" onClick={() => setIsMobileMenuOpen(false)}>News</Link>
           <Link href="/contact" onClick={() => setIsMobileMenuOpen(false)}>Contact</Link>
-          <Link href="/agenda#agPdf" onClick={() => setIsMobileMenuOpen(false)} className="btn-register" style={{ display: "inline-flex", justifyContent: "center" }}>Purchase Tickets Here</Link>
+          <Link href="/tickets" onClick={() => setIsMobileMenuOpen(false)} className="btn-register" style={{ display: "inline-flex", justifyContent: "center" }}>Purchase Tickets Here</Link>
         </div>
       </header>
     </>
